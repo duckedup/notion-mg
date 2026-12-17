@@ -5,7 +5,8 @@ use crate::output::OutputFormat;
 use clap::Subcommand;
 use std::io::{self, BufRead, Write};
 
-#[derive(Debug, Subcommand)]
+// No `Debug`: it would print the API key.
+#[derive(Subcommand)]
 pub enum AuthAction {
     /// Initialize authentication by providing an API key
     Init {

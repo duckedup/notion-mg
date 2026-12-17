@@ -1,10 +1,11 @@
 use crate::output::OutputFormat;
 use clap::Args;
 
-#[derive(Debug, Args)]
+// No `Debug`: it would print the API key.
+#[derive(Args)]
 pub struct GlobalArgs {
     /// Notion API key (overrides env var and config file)
-    #[arg(long, global = true, env = "NOTION_API_KEY")]
+    #[arg(long, global = true, env = "NOTION_API_KEY", hide_env_values = true)]
     pub api_key: Option<String>,
 
     /// Output as JSON

@@ -12,7 +12,7 @@ pub mod users;
 use crate::cli::common::GlobalArgs;
 use clap::{Parser, Subcommand};
 
-#[derive(Debug, Parser)]
+#[derive(Parser)]
 #[command(
     name = "notion-mg",
     about = "A CLI tool for the Notion API, designed for AI agent consumption",
@@ -26,7 +26,7 @@ pub struct Cli {
     pub command: Commands,
 }
 
-#[derive(Debug, Subcommand)]
+#[derive(Subcommand)]
 pub enum Commands {
     /// Manage authentication
     #[command(subcommand)]
