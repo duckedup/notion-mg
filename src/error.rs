@@ -78,12 +78,6 @@ impl From<serde_json::Error> for CliError {
     }
 }
 
-impl From<toml::de::Error> for CliError {
-    fn from(err: toml::de::Error) -> Self {
-        Self::General(format!("Config parse error: {err}"))
-    }
-}
-
 impl From<toml::ser::Error> for CliError {
     fn from(err: toml::ser::Error) -> Self {
         Self::General(format!("Config write error: {err}"))

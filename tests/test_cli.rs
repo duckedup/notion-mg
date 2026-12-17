@@ -127,3 +127,45 @@ fn test_files_help() {
         .success()
         .stdout(predicate::str::contains("attach"));
 }
+
+const CANARY: &str = "secret-canary";
+
+#[test]
+fn test_help_does_not_print_api_key() {
+    for args in [
+        vec!["-h"],
+        vec!["--help"],
+        vec!["users", "--help"],
+        vec!["auth", "init", "--help"],
+    ] {
+        Command::cargo_bin("notion-mg")
+            .unwrap()
+            .env("NOTION_API_KEY", CANARY)
+            .args(args)
+            .assert()
+            .success()
+            .stdout(predicate::str::contains("NOTION_API_KEY"))
+            .stdout(predicate::str::contains(CANARY).not());
+    }
+}
+
+#[test]
+fn test_config_parse_error_does_not_print_api_key() {
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("config.toml");
+
+    for contents in [format!("api_key = \"{CANARY}\n"), format!("\"{CANARY}\"\n")] {
+        std::fs::write(&path, contents).unwrap();
+        for flag in ["--json", "--verbose"] {
+            Command::cargo_bin("notion-mg")
+                .unwrap()
+                .env_remove("NOTION_API_KEY")
+                .env("NOTION_MG_CONFIG_DIR", tmp.path())
+                .args(["users", "me", flag])
+                .assert()
+                .failure()
+                .stderr(predicate::str::contains("config.toml line "))
+                .stderr(predicate::str::contains(CANARY).not());
+        }
+    }
+}

@@ -20,11 +20,10 @@ impl NotionClient {
 
     pub fn with_base_url(api_key: &str, base_url: &str) -> Result<Self, CliError> {
         let mut headers = HeaderMap::new();
-        headers.insert(
-            AUTHORIZATION,
-            HeaderValue::from_str(&format!("Bearer {api_key}"))
-                .map_err(|e| CliError::Auth(e.to_string()))?,
-        );
+        let mut auth = HeaderValue::from_str(&format!("Bearer {api_key}"))
+            .map_err(|e| CliError::Auth(e.to_string()))?;
+        auth.set_sensitive(true);
+        headers.insert(AUTHORIZATION, auth);
         headers.insert(
             "Notion-Version",
             HeaderValue::from_static(NOTION_API_VERSION),

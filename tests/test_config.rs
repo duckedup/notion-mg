@@ -42,3 +42,12 @@ fn test_config_roundtrip() {
     let loaded: Config = toml::from_str(&std::fs::read_to_string(&config_path).unwrap()).unwrap();
     assert_eq!(loaded.api_key.as_deref(), Some("test-key"));
 }
+
+#[test]
+fn test_debug_redacts_api_key() {
+    let config = Config {
+        api_key: Some("secret-canary".to_string()),
+    };
+    let client = notion_mg::client::NotionClient::new("secret-canary").unwrap();
+    assert!(!format!("{config:?} {client:?}").contains("secret-canary"));
+}
